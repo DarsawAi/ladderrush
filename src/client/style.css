@@ -220,10 +220,10 @@ body {
 }
 
 .cell-icon {
-  width: clamp(13px, 2.2vw, 22px);
-  height: clamp(13px, 2.2vw, 22px);
+  width: clamp(16px, 2.8vw, 28px);
+  height: clamp(16px, 2.8vw, 28px);
   align-self: flex-end;
-  opacity: 0.88;
+  opacity: 0.94;
   pointer-events: none;
 }
 

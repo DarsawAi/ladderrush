@@ -3,7 +3,8 @@ import { BOARD_SIZE, type BoardJump, type MoveEvent, type RoomState } from "./ty
 export const BOARD_JUMPS: readonly BoardJump[] = [
   // Ladders (climb up)
   { from: 4, to: 25, type: "ladder" },
-  { from: 13, to: 46, type: "ladder" },
+  // Classic long ladder from bottom row to top row
+  { from: 9, to: 94, type: "ladder" },
   { from: 33, to: 49, type: "ladder" },
   { from: 42, to: 63, type: "ladder" },
   { from: 50, to: 69, type: "ladder" },

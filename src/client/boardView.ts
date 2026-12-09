@@ -53,19 +53,138 @@ function createSvgEl<K extends keyof SVGElementTagNameMap>(
   return el;
 }
 
-// Small decorative cartoon SVG icons for different number boxes.
-function createTileIconSvg(square: number): SVGSVGElement | null {
-  if (square === 100) {
-    const svg = createSvgEl("svg", { viewBox: "0 0 24 24", class: "cell-icon" });
+// Classic cartoon child illustrations on squares (inspired by the original game).
+function createChildSvg(
+  variant: "cheer" | "pigtails" | "surprised" | "cap" | "winner"
+): SVGSVGElement {
+  const svg = createSvgEl("svg", { viewBox: "0 0 32 32", class: "cell-icon" });
+
+  // Shirt / shoulders
+  const shirtColor =
+    variant === "cheer"
+      ? "#3b82f6"
+      : variant === "pigtails"
+        ? "#ec4899"
+        : variant === "surprised"
+          ? "#f97316"
+          : variant === "cap"
+            ? "#10b981"
+            : "#eab308";
+
+  // Raised arms for cheering / winner
+  if (variant === "cheer" || variant === "winner") {
     svg.appendChild(
       createSvgEl("path", {
-        d: "M7 4h10v5a5 5 0 0 1-10 0V4Zm-3 2h3v3H5a1 1 0 0 1-1-1V6Zm13 0h3v2a1 1 0 0 1-1 1h-2V6Zm-6 8h2v4h3v2H8v-2h3v-4Z",
-        fill: "#f59e0b",
-        stroke: "#92400e",
+        d: "M7 22 L4 14 M25 22 L28 14",
+        stroke: "#fde68a",
+        "stroke-width": 3,
+        "stroke-linecap": "round",
+      })
+    );
+  }
+
+  // Torso
+  svg.appendChild(
+    createSvgEl("path", {
+      d: "M8 31 C8 23, 24 23, 24 31 Z",
+      fill: shirtColor,
+      stroke: "#1e293b",
+      "stroke-width": 1.2,
+    })
+  );
+
+  // Pigtails behind head
+  if (variant === "pigtails") {
+    svg.appendChild(
+      createSvgEl("circle", { cx: 6.5, cy: 13, r: 3.5, fill: "#78350f" })
+    );
+    svg.appendChild(
+      createSvgEl("circle", { cx: 25.5, cy: 13, r: 3.5, fill: "#78350f" })
+    );
+  }
+
+  // Head
+  svg.appendChild(
+    createSvgEl("circle", {
+      cx: 16,
+      cy: 14,
+      r: 8.2,
+      fill: "#fed7aa",
+      stroke: "#7c2d12",
+      "stroke-width": 1.2,
+    })
+  );
+
+  // Hair / Cap
+  if (variant === "cap") {
+    svg.appendChild(
+      createSvgEl("path", {
+        d: "M7.8 12 C8 5, 24 5, 24.2 12 Z",
+        fill: "#ef4444",
+        stroke: "#7f1d1d",
+        "stroke-width": 1.1,
+      })
+    );
+    svg.appendChild(
+      createSvgEl("path", {
+        d: "M15 11.5 L27 11.5",
+        stroke: "#b91c1c",
+        "stroke-width": 2.4,
+        "stroke-linecap": "round",
+      })
+    );
+  } else {
+    svg.appendChild(
+      createSvgEl("path", {
+        d: "M8 12 C8.5 5.5, 23.5 5.5, 24 12 C21 9.5, 11 9.5, 8 12 Z",
+        fill: variant === "winner" ? "#92400e" : "#451a03",
+      })
+    );
+  }
+
+  // Eyes
+  svg.appendChild(createSvgEl("circle", { cx: 13, cy: 14, r: 1.2, fill: "#0f172a" }));
+  svg.appendChild(createSvgEl("circle", { cx: 19, cy: 14, r: 1.2, fill: "#0f172a" }));
+
+  // Rosy cheeks
+  svg.appendChild(createSvgEl("circle", { cx: 10.8, cy: 16.2, r: 1.3, fill: "#fb7185", opacity: "0.6" }));
+  svg.appendChild(createSvgEl("circle", { cx: 21.2, cy: 16.2, r: 1.3, fill: "#fb7185", opacity: "0.6" }));
+
+  // Mouth (surprised 'O' vs happy smile)
+  if (variant === "surprised") {
+    svg.appendChild(
+      createSvgEl("circle", { cx: 16, cy: 18.2, r: 1.7, fill: "#7f1d1d" })
+    );
+  } else {
+    svg.appendChild(
+      createSvgEl("path", {
+        d: "M13 17.3 Q16 20.2 19 17.3",
+        fill: "none",
+        stroke: "#7c2d12",
+        "stroke-width": 1.4,
+        "stroke-linecap": "round",
+      })
+    );
+  }
+
+  // Winner crown on square 100
+  if (variant === "winner") {
+    svg.appendChild(
+      createSvgEl("path", {
+        d: "M10 7.5 L12 3.5 L16 6 L20 3.5 L22 7.5 Z",
+        fill: "#fbbf24",
+        stroke: "#b45309",
         "stroke-width": 1,
       })
     );
-    return svg;
+  }
+
+  return svg;
+}
+
+function createTileIconSvg(square: number): SVGSVGElement | null {
+  if (square === 100) {
+    return createChildSvg("winner");
   }
   if (square === 1) {
     const svg = createSvgEl("svg", { viewBox: "0 0 24 24", class: "cell-icon" });
@@ -82,85 +201,25 @@ function createTileIconSvg(square: number): SVGSVGElement | null {
     return svg;
   }
 
-  // Deterministic, tasteful distribution across non-jump squares so the board feels lively.
-  const iconKindBySquare: Record<number, number> = {
-    6: 0, 11: 1, 16: 2, 21: 3, 29: 4, 35: 5, 38: 0, 47: 1,
-    52: 2, 57: 3, 60: 4, 68: 5, 72: 0, 77: 1, 84: 2, 87: 3,
-    91: 4, 94: 5, 98: 0,
+  const childBySquare: Record<number, "cheer" | "pigtails" | "surprised" | "cap"> = {
+    8: "cheer",
+    15: "pigtails",
+    24: "cap",
+    28: "surprised",
+    36: "cheer",
+    44: "surprised",
+    51: "pigtails",
+    59: "cap",
+    67: "surprised",
+    73: "cheer",
+    83: "pigtails",
+    90: "surprised",
+    95: "cap",
+    98: "surprised",
   };
-  const kind = iconKindBySquare[square];
-  if (kind === undefined) return null;
 
-  const svg = createSvgEl("svg", { viewBox: "0 0 24 24", class: "cell-icon" });
-  switch (kind) {
-    case 0: // Gold Star
-      svg.appendChild(
-        createSvgEl("path", {
-          d: "M12 2.5l2.9 5.9 6.5.9-4.7 4.6 1.1 6.5L12 17.3l-5.8 3.1 1.1-6.5L2.6 9.3l6.5-.9L12 2.5z",
-          fill: "#fbbf24",
-          stroke: "#b45309",
-          "stroke-width": 1.1,
-        })
-      );
-      break;
-    case 1: // Emerald Gem
-      svg.appendChild(
-        createSvgEl("polygon", {
-          points: "12,3 20,9 12,21 4,9",
-          fill: "#34d399",
-          stroke: "#047857",
-          "stroke-width": 1.2,
-        })
-      );
-      break;
-    case 2: // Four-leaf Clover / Sprout
-      svg.appendChild(
-        createSvgEl("circle", { cx: 9, cy: 9, r: 4, fill: "#4ade80", stroke: "#15803d", "stroke-width": 1 })
-      );
-      svg.appendChild(
-        createSvgEl("circle", { cx: 15, cy: 9, r: 4, fill: "#4ade80", stroke: "#15803d", "stroke-width": 1 })
-      );
-      svg.appendChild(
-        createSvgEl("circle", { cx: 12, cy: 14, r: 4, fill: "#4ade80", stroke: "#15803d", "stroke-width": 1 })
-      );
-      break;
-    case 3: // Lightning Bolt
-      svg.appendChild(
-        createSvgEl("polygon", {
-          points: "13,2 4,14 11,14 10,22 20,10 13,10",
-          fill: "#fde047",
-          stroke: "#ca8a04",
-          "stroke-width": 1.1,
-        })
-      );
-      break;
-    case 4: // Mini Crown
-      svg.appendChild(
-        createSvgEl("path", {
-          d: "M3 18h18l-1.5-9-4.5 4-3-6-3 6-4.5-4L3 18z",
-          fill: "#f472b6",
-          stroke: "#be185d",
-          "stroke-width": 1.1,
-        })
-      );
-      break;
-    default: // Compass / Sunburst
-      svg.appendChild(
-        createSvgEl("circle", {
-          cx: 12,
-          cy: 12,
-          r: 6.5,
-          fill: "#fb923c",
-          stroke: "#c2410c",
-          "stroke-width": 1.2,
-        })
-      );
-      svg.appendChild(
-        createSvgEl("circle", { cx: 12, cy: 12, r: 2.5, fill: "#fef08a" })
-      );
-      break;
-  }
-  return svg;
+  const variant = childBySquare[square];
+  return variant ? createChildSvg(variant) : null;
 }
 
 export class BoardView {
