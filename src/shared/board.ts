@@ -9,16 +9,17 @@ export const BOARD_JUMPS: readonly BoardJump[] = [
   { from: 50, to: 69, type: "ladder" },
   { from: 62, to: 81, type: "ladder" },
   { from: 74, to: 92, type: "ladder" },
-  { from: 80, to: 99, type: "ladder" },
+  { from: 80, to: 96, type: "ladder" },
   // Snakes (slide down)
   { from: 27, to: 5, type: "snake" },
   { from: 40, to: 3, type: "snake" },
   { from: 43, to: 18, type: "snake" },
   { from: 54, to: 31, type: "snake" },
   { from: 66, to: 45, type: "snake" },
-  { from: 76, to: 58, type: "snake" },
   { from: 89, to: 53, type: "snake" },
   { from: 97, to: 78, type: "snake" },
+  // Classic long snake from near the top all the way down
+  { from: 99, to: 7, type: "snake" },
 ] as const;
 
 export const JUMPS_BY_FROM: ReadonlyMap<number, BoardJump> = new Map(

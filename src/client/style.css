@@ -219,6 +219,14 @@ body {
   align-self: flex-end;
 }
 
+.cell-icon {
+  width: clamp(13px, 2.2vw, 22px);
+  height: clamp(13px, 2.2vw, 22px);
+  align-self: flex-end;
+  opacity: 0.88;
+  pointer-events: none;
+}
+
 .board-overlay {
   position: absolute;
   inset: 0;
