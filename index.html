@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="referrer" content="no-referrer" />
+    <title>LadderRush — Ephemeral Multiplayer Snakes &amp; Ladders</title>
+    <link rel="stylesheet" href="/src/client/style.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">LR</span>
+        <div>
+          <h1>LadderRush</h1>
+          <p class="subtitle">Snakes &amp; Ladders · Real-Time Multiplayer · Zero Data Saved</p>
+        </div>
+      </div>
+      <div class="topbar-meta">
+        <span id="ephemeral-badge" class="pill pill-safe" title="No cookies, no localStorage, no database. Everything is wiped when you leave.">
+          Ephemeral · No Data Saved
+        </span>
+        <span id="connection-badge" class="pill pill-muted">Offline</span>
+      </div>
+    </header>
+
+    <div class="workspace">
+      <main class="stage-panel" aria-label="LadderRush Game Board">
+        <div class="stage-toolbar">
+          <div id="turn-banner" class="turn-banner">
+            Choose a mode on the right to start playing.
+          </div>
+          <div class="toolbar-actions">
+            <button type="button" id="btn-copy-invite" class="btn btn-ghost btn-sm" hidden>
+              Copy Invite Link
+            </button>
+            <button type="button" id="btn-leave-wipe" class="btn btn-danger-ghost btn-sm" hidden>
+              Leave &amp; Wipe
+            </button>
+          </div>
+        </div>
+
+        <div class="board-shell">
+          <div id="board-grid" class="board-grid" role="grid" aria-label="10 by 10 Snakes and Ladders board"></div>
+          <svg id="board-overlay" class="board-overlay" viewBox="0 0 1000 1000" aria-hidden="true"></svg>
+          <div id="tokens-layer" class="tokens-layer" aria-live="polite"></div>
+        </div>
+      </main>
+
+      <aside class="control-panel" aria-label="Game controls and lobby">
+        <!-- Setup / Mode Selector -->
+        <section id="panel-setup" class="card">
+          <h2 class="card-title">Play LadderRush</h2>
+
+          <div class="mode-tabs" role="tablist" aria-label="Game Mode">
+            <button type="button" class="mode-tab active" data-mode="online" role="tab" aria-selected="true">
+              Online Room
+            </button>
+            <button type="button" class="mode-tab" data-mode="ai" role="tab" aria-selected="false">
+              vs AI Bots
+            </button>
+            <button type="button" class="mode-tab" data-mode="local" role="tab" aria-selected="false">
+              Pass &amp; Play
+            </button>
+          </div>
+
+          <!-- Online Setup -->
+          <div id="setup-online" class="setup-pane">
+            <label class="field">
+              <span>Your Nickname</span>
+              <input id="input-online-name" type="text" maxlength="16" placeholder="e.g. Ace" autocomplete="off" />
+            </label>
+
+            <div class="rule-toggles">
+              <label class="checkbox-row">
+                <input id="opt-exact-finish" type="checkbox" checked />
+                <span>Exact 100 bounce-back</span>
+              </label>
+              <label class="checkbox-row">
+                <input id="opt-roll-six" type="checkbox" checked />
+                <span>Bonus turn on rolling 6</span>
+              </label>
+            </div>
+
+            <button type="button" id="btn-create-room" class="btn btn-primary btn-full">
+              Create Private Room
+            </button>
+
+            <div class="divider"><span>or join with code</span></div>
+
+            <div class="join-row">
+              <input id="input-room-code" type="text" maxlength="6" placeholder="ROOM6X" autocomplete="off" spellcheck="false" />
+              <button type="button" id="btn-join-room" class="btn btn-secondary">
+                Join
+              </button>
+            </div>
+          </div>
+
+          <!-- AI Setup -->
+          <div id="setup-ai" class="setup-pane" hidden>
+            <label class="field">
+              <span>Your Name</span>
+              <input id="input-ai-name" type="text" maxlength="16" value="Player 1" autocomplete="off" />
+            </label>
+            <label class="field">
+              <span>AI Opponents</span>
+              <select id="select-ai-count">
+                <option value="1">1 Bot (2 Players)</option>
+                <option value="2">2 Bots (3 Players)</option>
+                <option value="3" selected>3 Bots (4 Players)</option>
+              </select>
+            </label>
+            <button type="button" id="btn-start-ai" class="btn btn-primary btn-full">
+              Start vs Bots
+            </button>
+          </div>
+
+          <!-- Pass & Play Setup -->
+          <div id="setup-local" class="setup-pane" hidden>
+            <label class="field">
+              <span>Players on This Device</span>
+              <select id="select-local-count">
+                <option value="2" selected>2 Players</option>
+                <option value="3">3 Players</option>
+                <option value="4">4 Players</option>
+              </select>
+            </label>
+            <div id="local-names-list" class="local-names-list"></div>
+            <button type="button" id="btn-start-local" class="btn btn-primary btn-full">
+              Start Pass &amp; Play
+            </button>
+          </div>
+
+          <p id="setup-error" class="error-text" role="alert" hidden></p>
+        </section>
+
+        <!-- Online Lobby -->
+        <section id="panel-lobby" class="card" hidden>
+          <div class="lobby-header">
+            <div>
+              <span class="muted-label">Room Code</span>
+              <h2 id="lobby-room-code" class="room-code-display">------</h2>
+            </div>
+            <button type="button" id="btn-lobby-copy" class="btn btn-secondary btn-sm">
+              Copy Link
+            </button>
+          </div>
+
+          <p class="hint-text">Share the code or link with up to 4 players. Everything vanishes once everyone leaves.</p>
+
+          <ul id="lobby-players" class="player-list"></ul>
+
+          <button type="button" id="btn-start-online" class="btn btn-primary btn-full" hidden>
+            Start Match
+          </button>
+          <p id="lobby-wait-msg" class="hint-text" hidden>Waiting for host to start the match…</p>
+          <p id="lobby-error" class="error-text" role="alert" hidden></p>
+        </section>
+
+        <!-- Active Match / Dice & Players -->
+        <section id="panel-match" class="card" hidden>
+          <div class="dice-box">
+            <div id="dice-visual" class="dice-visual" aria-label="Dice">?</div>
+            <div class="dice-actions">
+              <button type="button" id="btn-roll" class="btn btn-primary btn-full">
+                Roll Dice
+              </button>
+              <button type="button" id="btn-rematch" class="btn btn-secondary btn-full" hidden>
+                Play Rematch
+              </button>
+            </div>
+          </div>
+
+          <p id="match-error" class="error-text" role="alert" hidden></p>
+
+          <h3 class="section-subtitle">Players</h3>
+          <ul id="match-players" class="player-list"></ul>
+
+          <h3 class="section-subtitle">Recent Moves</h3>
+          <ul id="move-feed" class="move-feed"></ul>
+        </section>
+      </aside>
+    </div>
+
+    <script type="module" src="/src/client/main.ts"></script>
+  </body>
+</html>
